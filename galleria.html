@@ -1,0 +1,3325 @@
+<!-- index.html - Only change is adding a wrapper div -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GALLERIA – Art Gallery</title>
+
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;300;400;500;600&family=Playfair+Display:wght@400;500;600;700&family=Cinzel:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+</head>
+
+<style>
+    /* styles.css - FIXED VERSION */
+
+    /* ================= GLOBAL ================= */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        /* IMPORTANT: This ensures proper scrolling context for sticky/fixed elements */
+        overflow-x: hidden;
+    }
+
+    body {
+        background: #f6f1ea;
+        color: #222;
+        font-family: 'Montserrat', sans-serif;
+        /* REMOVED: min-height: 200vh - This was causing issues with sticky positioning */
+        /* The body should not force minimum height, let content dictate it */
+        overflow-x: hidden;
+        padding-top: 0;
+        /* Will be handled by spacer */
+    }
+
+    /* ================= NAVBAR - FIXED STICKY VERSION ================= */
+
+    /* Spacer to prevent content from hiding behind fixed navbar */
+    .navbar-spacer {
+        height: 90px;
+        /* Same as navbar height */
+        width: 100%;
+        display: block;
+    }
+
+    /* Main Navbar - Using FIXED positioning (more reliable than sticky for this layout) */
+    .navbar {
+        background: linear-gradient(90deg, #000000, #1a1a1a);
+        height: 90px;
+        padding: 0 30px;
+
+        /* FIXED: Changed from sticky to fixed for better cross-browser support */
+        position: fixed !important;
+        /* !important to override any Bootstrap conflicts */
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+
+        /* Smooth transition for scroll effects */
+        transition: all 0.3s ease;
+    }
+
+    /* Navbar becomes more compact on scroll (handled by JS) */
+    .navbar.scrolled {
+        height: 70px;
+        background: rgba(0, 0, 0, 0.95);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+    }
+
+    .navbar-brand {
+        display: flex;
+        align-items: center;
+    }
+
+    .navbar-brand img {
+        height: 150px;
+        max-height: 200px;
+        margin-top: 10px;
+        transition: transform 0.4s ease, height 0.3s ease;
+    }
+
+    /* Compact logo on scroll */
+    .navbar.scrolled .navbar-brand img {
+        height: 120px;
+        margin-top: 5px;
+    }
+
+    .navbar-brand img:hover {
+        transform: scale(1.05);
+    }
+
+    .navbar-collapse {
+        height: 100%;
+    }
+
+    .navbar-nav {
+        align-items: center;
+    }
+
+    .navbar-nav .nav-link {
+        color: #f5d27b;
+        font-size: 17px;
+        font-weight: 500;
+        margin: 0 14px;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .navbar-nav .nav-link::after {
+        content: "";
+        position: absolute;
+        width: 0;
+        height: 2px;
+        background: linear-gradient(90deg, #f5d27b, #c9a33b);
+        left: 0;
+        bottom: -6px;
+        transition: width 0.4s ease;
+    }
+
+    .navbar-nav .nav-link:hover::after {
+        width: 100%;
+    }
+
+    .navbar-nav .nav-link:hover {
+        color: #ffffff;
+        text-shadow: 0 0 10px rgba(245, 210, 123, 0.9);
+    }
+
+    .navbar-nav .nav-link.active {
+        color: #ffffff;
+    }
+
+    .navbar-toggler {
+        border: none;
+        color: #f5d27b !important;
+    }
+
+    .navbar-toggler:focus {
+        box-shadow: none;
+    }
+
+    /* Nav Icons Container */
+    .nav-icons {
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        margin-left: 30px;
+    }
+
+    /* Search Icon Styling */
+    .nav-icons a {
+        color: #f5d27b;
+        font-size: 20px;
+        transition: all 0.3s ease;
+        position: relative;
+        text-decoration: none;
+    }
+
+    .nav-icons a:hover {
+        color: #ffffff;
+        transform: scale(1.1);
+        text-shadow: 0 0 15px rgba(245, 210, 123, 0.8);
+    }
+
+    /* Cart Count Badge - Positioned at top right */
+    .cart-count {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: linear-gradient(135deg, #f5d27b, #c9a33b);
+        color: #000;
+        font-size: 11px;
+        font-weight: 700;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 8px rgba(245, 210, 123, 0.4);
+        border: 2px solid #000;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.1);
+        }
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 991px) {
+        .navbar {
+            height: auto;
+            min-height: 70px;
+            padding: 10px 20px;
+            position: fixed !important;
+            /* Keep fixed on mobile too */
+        }
+
+        .navbar-spacer {
+            height: 70px;
+            /* Adjust for mobile */
+        }
+
+        .navbar-brand img {
+            height: 130px;
+            margin-top: 0;
+        }
+
+        .navbar-nav .nav-link {
+            margin: 10px 0;
+        }
+
+        .nav-icons {
+            margin-left: 0;
+            margin-top: 15px;
+            justify-content: center;
+            width: 100%;
+            padding-bottom: 15px;
+        }
+
+        .navbar-collapse {
+            background: linear-gradient(180deg, #1a1a1a, #000000);
+            padding: 20px;
+            border-radius: 0 0 15px 15px;
+            margin-top: 10px;
+            max-height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+    }
+
+
+    /* ================= HERO SECTION - ENHANCED TYPOGRAPHY ================= */
+    .hero {
+        height: 100vh;
+        position: relative;
+        overflow: hidden;
+        background: #000000;
+        /* IMPORTANT: No margin-top needed because we use spacer div */
+    }
+
+    .slide {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        opacity: 0;
+        transition: opacity 2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .slide.active {
+        opacity: 1;
+    }
+
+    /* Gradient overlay */
+    .hero::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.4) 50%, rgba(0, 0, 0, 0.1) 100%);
+    }
+
+    /* Hero text - Premium Typography */
+    .hero-content {
+        position: absolute;
+        z-index: 5;
+        left: 90px;
+        top: 50%;
+        transform: translateY(-50%);
+        max-width: 620px;
+        color: white;
+        padding-right: 40px;
+    }
+
+    .hero-subtitle {
+        font-size: 18px;
+        letter-spacing: 10px;
+        font-weight: 300;
+        margin-bottom: 20px;
+        text-transform: uppercase;
+        color: #d4a574;
+        font-family: 'Montserrat', sans-serif;
+        opacity: 0.9;
+        position: relative;
+        display: inline-block;
+        padding-left: 10px;
+    }
+
+    .hero-subtitle::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 4px;
+        height: 24px;
+        background: #d4a574;
+        border-radius: 2px;
+    }
+
+    .hero-title {
+        font-size: 84px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        margin: 0 0 15px 0;
+        line-height: 1.05;
+        font-family: 'Playfair Display', serif;
+        text-shadow: 3px 3px 12px rgba(0, 0, 0, 0.5);
+        color: #fff;
+        text-transform: uppercase;
+    }
+
+    .hero-tagline {
+        font-size: 46px;
+        font-weight: 300;
+        letter-spacing: 5px;
+        margin-bottom: 35px;
+        color: rgba(255, 255, 255, 0.95);
+        font-family: 'Montserrat', sans-serif;
+        text-transform: uppercase;
+        position: relative;
+        display: inline-block;
+    }
+
+    .hero-tagline::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 0;
+        width: 60px;
+        height: 3px;
+        background: #d4a574;
+        border-radius: 2px;
+    }
+
+    .hero-desc {
+        font-size: 18px;
+        line-height: 1.9;
+        opacity: 0.9;
+        margin-bottom: 45px;
+        max-width: 580px;
+        font-weight: 300;
+        color: rgba(255, 255, 255, 0.85);
+        font-family: 'Montserrat', sans-serif;
+        letter-spacing: 0.3px;
+    }
+
+    .hero-link {
+        color: white;
+        text-decoration: none;
+        border-bottom: 2px solid #d4a574;
+        padding-bottom: 10px;
+        font-size: 16px;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 500;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-link::before {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, #d4a574, #b63b3b);
+        z-index: -1;
+        transform: translateY(100%);
+        transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .hero-link:hover {
+        color: #000;
+        padding-left: 20px;
+        padding-right: 20px;
+        border-bottom-color: transparent;
+    }
+
+    .hero-link:hover::before {
+        transform: translateY(0);
+    }
+
+    .hero-link i {
+        transition: transform 0.3s ease;
+    }
+
+    .hero-link:hover i {
+        transform: translateX(5px);
+    }
+
+    /* Enhanced Arrows with Liquid Effect */
+    .hero-arrows {
+        position: absolute;
+        right: 70px;
+        bottom: 55px;
+        display: flex;
+        gap: 20px;
+        z-index: 10;
+    }
+
+    .hero-arrows button {
+        width: 62px;
+        height: 62px;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        background: rgba(0, 0, 0, 0.2);
+        color: #fff;
+        font-size: 26px;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 50%;
+        backdrop-filter: blur(8px);
+    }
+
+    .hero-arrows button::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle, rgba(212, 165, 116, 0.9) 0%, rgba(182, 59, 59, 0.7) 100%);
+        border-radius: 50%;
+        transform: scale(0);
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .hero-arrows button:hover::before {
+        transform: scale(1);
+    }
+
+    .hero-arrows button:hover {
+        border-color: #d4a574;
+        box-shadow: 0 0 30px rgba(212, 165, 116, 0.4);
+        transform: translateY(-6px);
+    }
+
+    .hero-arrows button i {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Scroll Circle Enhancement */
+    .scroll-circle {
+        position: absolute;
+        right: 85px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 165px;
+        height: 165px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #fff;
+        letter-spacing: 3px;
+        z-index: 10;
+        font-size: 13px;
+        text-transform: uppercase;
+        font-weight: 300;
+        cursor: pointer;
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 70%);
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    .scroll-circle:hover {
+        border-color: #d4a574;
+        transform: translateY(-50%) scale(1.08);
+        box-shadow: 0 0 40px rgba(212, 165, 116, 0.25);
+    }
+
+    .scroll-circle span {
+        display: block;
+        font-size: 24px;
+        font-weight: 400;
+        margin-top: 10px;
+        color: #d4a574;
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+    }
+
+    .scroll-circle::after {
+        content: '';
+        position: absolute;
+        width: 2px;
+        height: 70px;
+        background: linear-gradient(180deg, rgba(212, 165, 116, 0.8), transparent);
+        bottom: -80px;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            opacity: 0.3;
+        }
+
+        50% {
+            opacity: 1;
+        }
+    }
+
+    /* ================= CATEGORIES SECTION - ENHANCED TYPOGRAPHY ================= */
+    #paintings {
+        padding: 120px 60px;
+        background: #f6f1ea;
+    }
+
+    .section-header {
+        text-align: center;
+        margin-bottom: 70px;
+    }
+
+    .section-header h2 {
+        font-size: 52px;
+        font-weight: 700;
+        letter-spacing: 3px;
+        margin-bottom: 15px;
+        font-family: 'Playfair Display', serif;
+        color: #1a1a1a;
+        text-transform: uppercase;
+        position: relative;
+        display: inline-block;
+    }
+
+    .section-header h2::after {
+        content: '';
+        position: absolute;
+        bottom: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+        background: linear-gradient(90deg, #b63b3b, #d4a574);
+        border-radius: 2px;
+    }
+
+    .section-header span {
+        font-size: 16px;
+        color: #666;
+        font-weight: 300;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        font-family: 'Montserrat', sans-serif;
+        display: block;
+        margin-top: 25px;
+    }
+
+    /* Category Cards */
+    .category-card {
+        position: relative;
+        height: 280px;
+        overflow: hidden;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .category-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .category-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .category-name {
+        color: white;
+        font-family: 'Playfair Display', serif;
+        font-size: 28px;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        padding: 15px 30px;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        font-weight: 600;
+        text-align: center;
+        backdrop-filter: blur(5px);
+    }
+
+    .category-card:hover img {
+        transform: scale(1.12);
+    }
+
+    .category-card:hover .category-overlay {
+        background: rgba(0, 0, 0, 0.6);
+    }
+
+    .category-card:hover .category-name {
+        background: rgba(255, 255, 255, 0.95);
+        color: #1a1a1a;
+        border-color: transparent;
+        transform: scale(1.05);
+    }
+
+    /* ================= FEATURE SECTION - ENHANCED TYPOGRAPHY ================= */
+    .feature-section {
+        padding: 140px 0;
+        background: #f9f7f3;
+    }
+
+    .feature-img {
+        width: 100%;
+        height: 650px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .feature-content {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: 100%;
+        padding: 0 60px;
+    }
+
+    .feature-subtitle {
+        font-family: 'Montserrat', sans-serif;
+        text-transform: uppercase;
+        font-size: 14px;
+        letter-spacing: 3px;
+        margin-bottom: 25px;
+        color: #b63b3b;
+        font-weight: 500;
+        position: relative;
+        display: inline-block;
+        padding-left: 15px;
+    }
+
+    .feature-subtitle::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 8px;
+        height: 8px;
+        background: #b63b3b;
+        border-radius: 50%;
+    }
+
+    .feature-title {
+        font-size: 48px;
+        font-weight: 700;
+        margin-bottom: 35px;
+        font-family: 'Playfair Display', serif;
+        color: #1a1a1a;
+        line-height: 1.2;
+        letter-spacing: 1px;
+    }
+
+    .feature-text {
+        color: #555;
+        margin-bottom: 45px;
+        max-width: 420px;
+        font-size: 17px;
+        line-height: 1.9;
+        font-weight: 300;
+        letter-spacing: 0.3px;
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    .btn-link-style {
+        font-family: 'Montserrat', sans-serif;
+        text-transform: uppercase;
+        font-size: 14px;
+        letter-spacing: 2.5px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #1a1a1a;
+        display: inline-block;
+        width: fit-content;
+        color: #1a1a1a;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-link-style:hover {
+        color: #b63b3b;
+        border-bottom-color: #b63b3b;
+        padding-right: 15px;
+        transform: translateX(5px);
+    }
+
+    /* ================= FREEDOM OF ART SECTION - ENHANCED TYPOGRAPHY ================= */
+    .freedom-section {
+        padding: 150px 60px;
+        background: #0f0f0f;
+        color: #fff;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        background-attachment: fixed;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: cover;
+    }
+
+    .freedom-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(15, 15, 15, 0.85);
+    }
+
+    .freedom-content {
+        position: relative;
+        z-index: 2;
+        max-width: 850px;
+        margin: 0 auto;
+        padding: 0 30px;
+    }
+
+    .freedom-title {
+        font-size: 72px;
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+        margin-bottom: 40px;
+        line-height: 1.1;
+        font-weight: 600;
+        color: #fff;
+        position: relative;
+        display: inline-block;
+        text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .freedom-title::before,
+    .freedom-title::after {
+        content: '"';
+        font-size: 80px;
+        color: #d4a574;
+        font-family: 'Playfair Display', serif;
+        position: absolute;
+        top: -20px;
+    }
+
+    .freedom-title::before {
+        left: -40px;
+    }
+
+    .freedom-title::after {
+        right: -40px;
+    }
+
+    .freedom-text {
+        font-size: 20px;
+        line-height: 1.9;
+        font-family: 'Montserrat', sans-serif;
+        margin-bottom: 0;
+        color: rgba(255, 255, 255, 0.9);
+        font-weight: 300;
+        letter-spacing: 0.4px;
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    /* Cards */
+    /* RESET */
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    .cards-header {
+        font-size: 55px;
+        font-weight: 700;
+        letter-spacing: 4px;
+        margin-bottom: 25px;
+        font-family: 'Playfair Display', serif;
+        color: black;
+        line-height: 1.2;
+        text-transform: uppercase;
+        position: relative;
+    }
+
+    .cards-header::after {
+        content: '';
+        display: block;
+        width: 140px;
+        height: 5px;
+        background: linear-gradient(90deg, #b63b3b, #d4a574);
+        margin: 30px auto 0;
+        border-radius: 3px;
+    }
+
+
+    body {
+        background: #f7f3ea;
+    }
+
+    /* SECTION */
+
+    .art-section {
+        padding: 60px 20px;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: auto;
+        text-align: center;
+    }
+
+    /* TITLE */
+
+
+    .section-subtitle {
+        max-width: 600px;
+        margin: 0 auto 40px;
+        color: #777;
+    }
+
+    /* GRID */
+
+    .art-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 25px;
+    }
+
+    /* CARD */
+
+    .art-card {
+        background: #fff;
+        border: 10px solid #eee7db;
+        /* frame border like screenshot */
+        border-radius: 8px;
+        padding: 15px;
+        position: relative;
+
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+
+        transition: transform .3s ease, box-shadow .3s ease;
+    }
+
+    .art-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    /* IMAGE WRAPPER */
+
+    .img-wrapper {
+        position: relative;
+        overflow: hidden;
+        border-radius: 6px;
+        width: 100%;
+        aspect-ratio: 1/1;
+        /* equal square images */
+    }
+
+    /* BOTH IMAGES */
+
+    .img-wrapper img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: opacity .4s ease;
+    }
+
+    /* HOVER IMAGE */
+
+    .img-hover {
+        opacity: 0;
+    }
+
+    /* HOVER EFFECT (UNCHANGED) */
+
+    .art-card:hover .img-hover {
+        opacity: 1;
+    }
+
+    .art-card:hover .img-main {
+        opacity: 0;
+    }
+
+    /* TEXT */
+
+    .art-card h3 {
+        font-size: 16px;
+        margin: 12px 0 5px;
+        color: #333;
+    }
+
+    .price {
+        color: #999;
+        font-size: 14px;
+    }
+
+    /* BADGE */
+
+    .badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: #e16b6b;
+        color: #fff;
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 3px;
+        z-index: 2;
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width:992px) {
+        .art-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media(max-width:576px) {
+        .art-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* ================= INTERACTIVE GALLERY - ENHANCED TYPOGRAPHY ================= */
+    .interactive-gallery {
+        padding: 140px 60px;
+        background: #f6f1ea;
+        max-width: 100%;
+        margin: 0 auto;
+    }
+
+    /* Gallery Header Typography */
+    .gallery-header {
+        text-align: center;
+        margin-bottom: 100px;
+    }
+
+    .gallery-header h2 {
+        font-size: 55px;
+        font-weight: 700;
+        letter-spacing: 4px;
+        margin-bottom: 25px;
+        font-family: 'Playfair Display', serif;
+        color: #1a1a1a;
+        line-height: 1.2;
+        text-transform: uppercase;
+        position: relative;
+    }
+
+    .gallery-header h2::after {
+        content: '';
+        display: block;
+        width: 140px;
+        height: 5px;
+        background: linear-gradient(90deg, #b63b3b, #d4a574);
+        margin: 30px auto 0;
+        border-radius: 3px;
+    }
+
+    /* Gallery Container */
+    .gallery-container {
+        display: flex;
+        gap: 35px;
+        min-height: 650px;
+    }
+
+    /* Main Image Area (70%) */
+    .main-image-container {
+        flex: 0 0 70%;
+        position: relative;
+        overflow: hidden;
+        border-radius: 20px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.12);
+        background: #fff;
+    }
+
+    .main-image-wrapper {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        border-radius: 20px;
+    }
+
+    .main-image {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        opacity: 0;
+        transform: scale(1.05);
+        transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1), transform 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 20px;
+    }
+
+    .main-image.active {
+        opacity: 1;
+        transform: scale(1);
+        z-index: 2;
+    }
+
+    /* Image Info Overlay - Enhanced Typography */
+    .image-info {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.95));
+        color: white;
+        padding: 45px 40px;
+        z-index: 3;
+        transform: translateY(100%);
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        border-bottom-left-radius: 20px;
+        border-bottom-right-radius: 20px;
+    }
+
+    .main-image-container:hover .image-info {
+        transform: translateY(0);
+    }
+
+    .image-info h3 {
+        font-size: 32px;
+        font-weight: 600;
+        margin-bottom: 18px;
+        font-family: 'Playfair Display', serif;
+        letter-spacing: 1.8px;
+        line-height: 1.3;
+        color: #ffd9a0;
+        text-transform: uppercase;
+    }
+
+    .image-info p {
+        font-size: 18px;
+        opacity: 0.95;
+        line-height: 1.9;
+        font-weight: 300;
+        letter-spacing: 0.4px;
+        max-width: 90%;
+        color: rgba(255, 255, 255, 0.9);
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    /* Thumbnails Column (30%) - Enhanced Typography */
+    .thumbnails-column {
+        flex: 0 0 30%;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .thumbnail-item {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        cursor: pointer;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        background: #fff;
+    }
+
+    .thumbnail-image {
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 14px;
+    }
+
+    .thumbnail-item:hover {
+        transform: translateX(-8px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .thumbnail-item.active {
+        transform: translateX(-8px);
+        box-shadow: 0 0 0 3px #b63b3b, 0 15px 35px rgba(182, 59, 59, 0.2);
+    }
+
+    .thumbnail-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(45deg, rgba(182, 59, 59, 0.15), transparent);
+        opacity: 0;
+        transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        border-radius: 14px;
+    }
+
+    .thumbnail-item:hover .thumbnail-overlay,
+    .thumbnail-item.active .thumbnail-overlay {
+        opacity: 1;
+    }
+
+    /* Thumbnail Labels - Enhanced Typography */
+    .thumbnail-label {
+        position: absolute;
+        bottom: 22px;
+        left: 22px;
+        background: rgba(15, 15, 15, 0.92);
+        color: #ffd9a0;
+        padding: 12px 24px;
+        border-radius: 30px;
+        font-size: 16px;
+        font-weight: 500;
+        letter-spacing: 1.5px;
+        transform: translateY(18px);
+        opacity: 0;
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        text-transform: uppercase;
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    .thumbnail-item:hover .thumbnail-label,
+    .thumbnail-item.active .thumbnail-label {
+        transform: translateY(0);
+        opacity: 1;
+        background: rgba(15, 15, 15, 0.95);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Gallery Info - Enhanced Typography */
+    .gallery-info {
+        margin-top: 90px;
+        text-align: center;
+        padding: 0 30px;
+    }
+
+    .gallery-info h3 {
+        font-size: 40px;
+        font-weight: 600;
+        margin-bottom: 30px;
+        color: #1a1a1a;
+        font-family: 'Playfair Display', serif;
+        letter-spacing: 2.5px;
+        line-height: 1.3;
+        position: relative;
+        display: inline-block;
+    }
+
+    .gallery-info h3::after {
+        content: '';
+        position: absolute;
+        bottom: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 70px;
+        height: 3px;
+        background: #b63b3b;
+        border-radius: 2px;
+    }
+
+    .gallery-info p {
+        max-width: 750px;
+        margin: 35px auto 0;
+        font-size: 19px;
+        line-height: 1.95;
+        color: #444;
+        font-weight: 300;
+        letter-spacing: 0.4px;
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    /* Mobile Touch Instructions */
+    .touch-instruction {
+        display: none;
+        text-align: center;
+        margin-top: 45px;
+        color: #b63b3b;
+        font-weight: 500;
+        font-size: 17px;
+        letter-spacing: 0.6px;
+        padding: 18px;
+        background: rgba(182, 59, 59, 0.06);
+        border-radius: 12px;
+        border: 1px solid rgba(182, 59, 59, 0.12);
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    .touch-instruction i {
+        margin-right: 12px;
+        font-size: 20px;
+        vertical-align: middle;
+    }
+
+    /* ================= WELCOME SECTION - ENHANCED TYPOGRAPHY ================= */
+    .welcome-section {
+        height: 100vh;
+        padding: 100px;
+        background: #f6f1ea;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .welcome-content h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 56px;
+        font-weight: 700;
+        margin-bottom: 35px;
+        color: #1a1a1a;
+        line-height: 1.2;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        position: relative;
+        display: inline-block;
+    }
+
+    .welcome-content h2::after {
+        content: '';
+        position: absolute;
+        bottom: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: 4px;
+        background: linear-gradient(90deg, #b63b3b, #d4a574);
+        border-radius: 2px;
+    }
+
+    .welcome-content p {
+        font-size: 20px;
+        max-width: 850px;
+        margin: 0 auto 50px;
+        line-height: 1.9;
+        color: #444;
+        font-weight: 300;
+        letter-spacing: 0.4px;
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    .welcome-link {
+        color: #b63b3b;
+        text-decoration: none;
+        border-bottom: 2px solid #b63b3b;
+        padding-bottom: 8px;
+        font-weight: 500;
+        font-size: 16px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-block;
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    .welcome-link:hover {
+        color: #d43b3b;
+        border-bottom-color: #d43b3b;
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    /* Slide indicator */
+    .slide-indicators {
+        position: absolute;
+        bottom: 45px;
+        left: 90px;
+        display: flex;
+        gap: 14px;
+        z-index: 10;
+    }
+
+    .slide-indicator {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.25);
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .slide-indicator.active {
+        background: #d4a574;
+        transform: scale(1.4);
+        box-shadow: 0 0 15px rgba(212, 165, 116, 0.5);
+    }
+
+    /* Timer bar */
+    .slide-timer {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        z-index: 10;
+    }
+
+    .timer-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #b63b3b, #d4a574);
+        transition: width 30s linear;
+    }
+
+    .timer-bar.active {
+        width: 100%;
+    }
+
+    /* ================= RESPONSIVE DESIGN ================= */
+    @media (max-width: 1400px) {
+        .hero-title {
+            font-size: 72px;
+        }
+
+        .hero-tagline {
+            font-size: 40px;
+        }
+
+        .gallery-header h2 {
+            font-size: 56px;
+        }
+
+        .freedom-title {
+            font-size: 64px;
+        }
+    }
+
+    @media (max-width: 1200px) {
+        .hero-title {
+            font-size: 64px;
+        }
+
+        .hero-tagline {
+            font-size: 36px;
+        }
+
+        .hero-content {
+            left: 60px;
+            max-width: 550px;
+        }
+
+        .gallery-header h2 {
+            font-size: 52px;
+        }
+
+        .feature-title {
+            font-size: 42px;
+        }
+
+        .freedom-title {
+            font-size: 56px;
+        }
+
+        .welcome-content h2 {
+            font-size: 48px;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .navbar-main {
+            padding: 15px 40px;
+        }
+
+        .navbar-main.scrolled {
+            padding: 10px 40px;
+        }
+
+        .hero-content {
+            left: 40px;
+            max-width: 500px;
+        }
+
+        .hero-title {
+            font-size: 56px;
+            letter-spacing: 2.5px;
+        }
+
+        .hero-tagline {
+            font-size: 32px;
+            letter-spacing: 4px;
+        }
+
+        .hero-desc {
+            font-size: 17px;
+        }
+
+        .scroll-circle {
+            right: 40px;
+            width: 140px;
+            height: 140px;
+        }
+
+        .hero-arrows {
+            right: 40px;
+        }
+
+        .gallery-container {
+            flex-direction: column;
+            min-height: auto;
+        }
+
+        .main-image-container {
+            flex: 0 0 550px;
+            margin-bottom: 35px;
+        }
+
+        .thumbnails-column {
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .thumbnail-item {
+            flex: 0 0 calc(50% - 18px);
+            height: 220px;
+        }
+
+        .touch-instruction {
+            display: block;
+        }
+
+        .feature-content {
+            padding: 60px 40px;
+        }
+
+        .freedom-section {
+            padding: 120px 40px;
+        }
+
+        .interactive-gallery {
+            padding: 100px 40px;
+        }
+
+        #paintings {
+            padding: 100px 40px;
+        }
+
+        .section-header h2 {
+            font-size: 44px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .navbar-main {
+            padding: 12px 30px;
+        }
+
+        .navbar-brand {
+            font-size: 28px;
+            padding-left: 45px;
+        }
+
+        .navbar-brand::before {
+            width: 38px;
+            height: 38px;
+        }
+
+        .navbar-brand::after {
+            left: 12px;
+            font-size: 20px;
+        }
+
+        .hero-content {
+            left: 30px;
+            right: 30px;
+            max-width: 100%;
+            text-align: center;
+            padding-right: 0;
+        }
+
+        .hero-subtitle {
+            font-size: 16px;
+            letter-spacing: 8px;
+        }
+
+        .hero-title {
+            font-size: 48px;
+            letter-spacing: 2px;
+        }
+
+        .hero-tagline {
+            font-size: 28px;
+            letter-spacing: 3px;
+        }
+
+        .hero-desc {
+            font-size: 16px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .scroll-circle {
+            display: none;
+        }
+
+        .hero-arrows {
+            right: 30px;
+            bottom: 40px;
+        }
+
+        .hero-arrows button {
+            width: 55px;
+            height: 55px;
+            font-size: 22px;
+        }
+
+        .navbar-nav {
+            background: rgba(20, 20, 20, 0.98);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+            backdrop-filter: blur(15px);
+        }
+
+        .nav-icons {
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .gallery-header h2 {
+            font-size: 44px;
+        }
+
+        .image-info {
+            padding: 30px 25px;
+            transform: translateY(0);
+        }
+
+        .image-info h3 {
+            font-size: 28px;
+        }
+
+        .image-info p {
+            font-size: 16px;
+        }
+
+        .gallery-info h3 {
+            font-size: 36px;
+        }
+
+        .gallery-info p {
+            font-size: 17px;
+        }
+
+        .feature-title {
+            font-size: 38px;
+        }
+
+        .feature-text {
+            font-size: 16px;
+        }
+
+        .freedom-title {
+            font-size: 48px;
+        }
+
+        .freedom-text {
+            font-size: 18px;
+        }
+
+        .welcome-section {
+            padding: 80px 30px;
+        }
+
+        .welcome-content h2 {
+            font-size: 42px;
+        }
+
+        .welcome-content p {
+            font-size: 18px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .navbar-main {
+            padding: 10px 20px;
+        }
+
+        .navbar-brand {
+            font-size: 24px;
+            padding-left: 38px;
+            letter-spacing: 4px;
+        }
+
+        .navbar-brand::before {
+            width: 32px;
+            height: 32px;
+        }
+
+        .navbar-brand::after {
+            left: 10px;
+            font-size: 18px;
+        }
+
+        .hero-content {
+            left: 20px;
+            right: 20px;
+        }
+
+        .hero-subtitle {
+            font-size: 14px;
+            letter-spacing: 6px;
+        }
+
+        .hero-title {
+            font-size: 42px;
+            letter-spacing: 1.5px;
+        }
+
+        .hero-tagline {
+            font-size: 24px;
+            letter-spacing: 2px;
+        }
+
+        .hero-desc {
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .hero-arrows button {
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+        }
+
+        .section-header h2 {
+            font-size: 36px;
+        }
+
+        .section-header span {
+            font-size: 14px;
+        }
+
+        .category-name {
+            font-size: 24px;
+            letter-spacing: 2px;
+            padding: 12px 20px;
+        }
+
+        .feature-content {
+            padding: 50px 30px;
+        }
+
+        .feature-title {
+            font-size: 32px;
+        }
+
+        .feature-text {
+            font-size: 15px;
+        }
+
+        .freedom-section {
+            padding: 80px 30px;
+        }
+
+        .freedom-title {
+            font-size: 40px;
+        }
+
+        .freedom-title::before,
+        .freedom-title::after {
+            display: none;
+        }
+
+        .freedom-text {
+            font-size: 16px;
+        }
+
+        .interactive-gallery {
+            padding: 80px 20px;
+        }
+
+        .gallery-header h2 {
+            font-size: 36px;
+            letter-spacing: 2px;
+        }
+
+        .main-image-container {
+            flex: 0 0 350px;
+        }
+
+        .thumbnails-column {
+            flex-direction: column;
+        }
+
+        .thumbnail-item {
+            flex: 0 0 180px;
+        }
+
+        .thumbnail-label {
+            font-size: 15px;
+            padding: 10px 20px;
+        }
+
+        .gallery-info h3 {
+            font-size: 32px;
+        }
+
+        .gallery-info p {
+            font-size: 16px;
+        }
+
+        .touch-instruction {
+            font-size: 16px;
+        }
+
+        #paintings {
+            padding: 80px 20px;
+        }
+
+        .welcome-section {
+            padding: 60px 20px;
+        }
+
+        .welcome-content h2 {
+            font-size: 36px;
+        }
+
+        .welcome-content p {
+            font-size: 16px;
+        }
+    }
+
+    /* Testimonials */
+    :root {
+        --bg-color: #3b360d;
+        --text-gold: #eec643;
+        --text-light: #dcdcdc;
+        --border-grey: #888888;
+    }
+
+    .testimonial-section {
+        background: #f6f1ea;
+        font-family: 'Jura', sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 80vh;
+        margin: 0;
+        overflow-x: hidden;
+    }
+
+    .main-wrapper {
+        width: 100%;
+        max-width: 1250px;
+        margin: 20px;
+        position: relative;
+        background-color: var(--bg-color);
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .slider-track {
+        display: flex;
+        transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Standardized Slide Height */
+    .slide-item {
+        min-width: 100%;
+        padding: 80px 60px;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+    }
+
+    /* FIXED ALIGNMENT: Image Column */
+    .art-column {
+        display: flex;
+        flex-direction: column;
+        height: 480px;
+        /* Forces all left columns to match */
+    }
+
+    .art-frame {
+        border: 4px solid var(--border-grey);
+        padding: 5px;
+        position: relative;
+        height: 400px;
+        /* Fixed height for image area */
+        width: 100%;
+        overflow: hidden;
+        transition: transform 0.4s ease;
+    }
+
+    .art-frame:hover {
+        transform: scale(1.03);
+        border-color: var(--text-gold);
+    }
+
+    .art-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        /* Ensures images fill space without stretching */
+    }
+
+    /* FIXED ALIGNMENT: Content Column */
+    .content-column {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        /* Keeps profile at the bottom */
+        height: 480px;
+        /* Matches the art-column height */
+    }
+
+    .sale-badge {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        background-color: #ffc107;
+        color: black;
+        font-weight: 700;
+        padding: 4px 12px;
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        z-index: 5;
+    }
+
+    .product-title {
+        font-family: 'Cinzel', serif;
+        font-size: 1rem;
+        margin-top: 15px;
+        color: var(--text-light);
+        text-transform: uppercase;
+    }
+
+    .price {
+        font-size: 0.85rem;
+        color: #aaa;
+    }
+
+    .price .current {
+        color: #fff;
+        margin-left: 8px;
+    }
+
+    .section-title {
+        font-family: 'Cinzel', serif;
+        font-size: 2.8rem;
+        color: var(--text-gold);
+        margin-bottom: 20px;
+        text-transform: uppercase;
+    }
+
+    .stars {
+        color: #ffc107;
+        margin-bottom: 20px;
+        font-size: 0.8rem;
+    }
+
+    .description {
+        font-size: 0.95rem;
+        line-height: 1.8;
+        color: #dcdcdc;
+        opacity: 0.8;
+
+        /* This ensures every single box is exactly 120px tall, 
+       no matter how much text is inside. */
+        height: 120px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .profile-wrapper {
+        display: flex;
+        align-items: center;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 25px;
+        margin-top: auto;
+    }
+
+    .profile-img {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-right: 15px;
+        border: 2px solid transparent;
+        transition: 0.3s;
+    }
+
+    .profile-img:hover {
+        border-color: var(--text-gold);
+    }
+
+    .profile-info h4 {
+        font-family: 'Cinzel', serif;
+        font-size: 0.95rem;
+        color: var(--text-light);
+        margin: 0;
+        text-transform: uppercase;
+    }
+
+    .profile-info span {
+        font-size: 0.7rem;
+        color: var(--text-gold);
+        text-transform: uppercase;
+    }
+
+    .nav-buttons {
+        margin-left: auto;
+        display: flex;
+        gap: 10px;
+    }
+
+    .nav-btn {
+        background: transparent;
+        border: 1px solid white;
+        color: white;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.3s;
+        cursor: pointer;
+    }
+
+    .nav-btn:hover {
+        background: var(--text-gold);
+        border-color: var(--text-gold);
+        color: var(--bg-color);
+    }
+
+    @media (max-width: 991px) {
+        .slide-item {
+            padding: 40px 20px;
+        }
+
+        .art-column,
+        .content-column {
+            height: auto;
+        }
+
+        .section-title {
+            font-size: 2rem;
+        }
+    }
+
+    /* Century Section */
+    :root {
+        --gold: #eec643;
+        --grey: #a0a0a0;
+        /* DEFAULT IMAGE: Set to the 17th Century image */
+        --default-bg: url('17th Century.png');
+    }
+
+    .century-section {
+        position: relative;
+        width: 100%;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .bg-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: var(--default-bg);
+        background-size: cover;
+        background-position: center;
+        transition: background-image 0.6s ease-in-out;
+        z-index: 1;
+    }
+
+    .bg-overlay::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.45);
+        /* Darken for text readability */
+    }
+
+    .century-list {
+        position: relative;
+        z-index: 10;
+        text-align: center;
+        list-style: none;
+        padding: 0;
+    }
+
+    .century-item {
+        font-family: 'Cinzel', serif;
+        font-size: clamp(2rem, 6vw, 4.5rem);
+        color: var(--grey);
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all 0.4s ease;
+        margin: 15px 0;
+        letter-spacing: 5px;
+        font-weight: 400;
+    }
+
+    /* Hover & Active States */
+    .century-item:hover,
+    .century-item.active {
+        color: var(--gold);
+        transform: scale(1.05);
+        text-shadow: 0 0 20px rgba(238, 198, 67, 0.3);
+    }
+
+    @media (max-width: 768px) {
+        .century-item {
+            font-size: 2.2rem;
+        }
+    }
+
+    :root {
+        --bg-cream: #f9f4e8;
+        --text-blue: #6d8e91;
+        --text-dark: #333;
+        --accent-gold: #c5a059;
+    }
+
+    .Blog-container {
+        background-color: #f9f4e8;
+        /* Exact cream color from image */
+        padding: 80px 10% !important;
+        /* Matches the wide-margin layout */
+        font-family: 'Jura', sans-serif;
+    }
+
+    /* Header Section */
+    .blog-header {
+        text-align: center;
+        margin-bottom: 50px;
+    }
+
+    .blog-header h2 {
+        font-size: 55px;
+        font-weight: 700;
+        letter-spacing: 4px;
+        margin-bottom: 25px;
+        font-family: 'Playfair Display', serif;
+        color: #1a1a1a;
+        line-height: 1.2;
+        text-transform: uppercase;
+        position: relative;
+    }
+
+    .blog-header h2::after {
+        content: '';
+        display: block;
+        width: 140px;
+        height: 5px;
+        background: linear-gradient(90deg, #b63b3b, #d4a574);
+        margin: 30px auto 0;
+        border-radius: 3px;
+    }
+
+    /* Blog Card Styling */
+    .blog-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        background: transparent;
+        border: none;
+        padding: 0 10px;
+    }
+
+    .image-container {
+        width: 100%;
+        height: 220px;
+        /* Fixed height to match reference image scale */
+        overflow: hidden;
+        position: relative;
+        box-shadow: 12px 12px 0px rgba(0, 0, 0, 0.05);
+        /* Soft offset shadow from ref */
+        transition: all 0.4s ease-in-out;
+    }
+
+    .blog-card:hover .image-container {
+        transform: translateY(-8px);
+        box-shadow: 0px 12px 25px rgba(0, 0, 0, 0.1);
+        border-color: var(--text-blue);
+    }
+
+    .blog-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        /* Smooth professional transition */
+    }
+
+    .blog-card:hover .blog-image {
+        transform: scale(1.15);
+        /* Zooms in by 15% */
+    }
+
+    .image-container::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0);
+        transition: background 0.4s;
+    }
+
+    .blog-card:hover .image-container::after {
+        background: rgba(0, 0, 0, 0.1);
+        /* Very subtle overlay to make white text pop */
+    }
+
+    /* Card Content */
+    .date {
+        font-size: 0.75rem;
+        color: #c5a059;
+        margin-top: 25px;
+        font-weight: 700;
+    }
+
+    .post-title {
+        font-family: 'Cinzel', serif;
+        font-size: 1.15rem;
+        color: #6d8e91;
+        margin: 10px 0;
+        min-height: 55px;
+        /* Fixes alignment even if titles have different line counts */
+        line-height: 1.3;
+    }
+
+    .post-excerpt {
+        font-size: 0.85rem;
+        color: #555;
+        line-height: 1.6;
+        margin-bottom: 30px;
+        flex-grow: 1;
+        /* Pushes the button to the bottom for perfect alignment */
+    }
+
+    /* Button with Hard Shadow */
+    .btn-read-more {
+        width: fit-content;
+        padding: 8px 25px;
+        border: 1px solid #000;
+        background: #fff;
+        color: #000;
+        font-family: 'Cinzel', serif;
+        font-size: 0.8rem;
+        text-decoration: none;
+        box-shadow: 4px 4px 0px #000;
+        /* Hard shadow as seen in image */
+        transition: 0.2s ease;
+    }
+
+    .btn-read-more:hover {
+        transform: translate(2px, 2px);
+        box-shadow: 0px 0px 0px #000;
+        background: #000;
+        color: #fff;
+    }
+
+    /* Hover effect for the card image */
+    .blog-card:hover .image-container {
+        transform: translateY(-5px);
+        box-shadow: 18px 18px 0px rgba(109, 142, 145, 0.1);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .blog-header h2 {
+            font-size: 2rem;
+        }
+
+        .post-title {
+            min-height: auto;
+        }
+    }
+
+    /* Footer Section */
+</style>
+
+<body>
+
+    <!-- ================= FIXED NAVBAR ================= -->
+    <!-- MOVED OUTSIDE of any overflow:hidden containers -->
+    <nav class="navbar navbar-expand-lg fixed-top" id="mainNavbar">
+        <div class="container-fluid">
+
+            <!-- Logo -->
+            <a class="navbar-brand" href="#">
+                <img src="logo.png" alt="Galleria Logo">
+            </a>
+
+            <!-- Toggle button -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"
+                    style="background-image: url('data:image/svg+xml,%3csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 30 30\'%3e%3cpath stroke=\'%23f5d27b\' stroke-linecap=\'round\' stroke-miterlimit=\'10\' stroke-width=\'2\' d=\'M4 7h22M4 15h22M4 23h22\'/%3e%3c/svg%3e');"></span>
+            </button>
+
+            <!-- Menu -->
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center">
+                    <li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Gallery</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Paintings</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Blogs</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Contact Us</a></li>
+                </ul>
+
+                <!-- Icons moved inside collapse for mobile -->
+                <div class="nav-icons d-flex d-lg-none">
+                    <a href="#" class="position-relative">
+                        <i class="fas fa-search"></i>
+                    </a>
+                    <a href="#" class="position-relative">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span class="cart-count">3</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Icons for desktop -->
+            <div class="nav-icons d-none d-lg-flex">
+                <a href="#" class="position-relative">
+                    <i class="fas fa-search"></i>
+                </a>
+                <a href="#" class="position-relative">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span class="cart-count">3</span>
+                </a>
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- Spacer to prevent content from hiding behind fixed navbar -->
+    <div class="navbar-spacer"></div>
+
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+
+        <!-- Background slides -->
+        <div class="slide active"
+            style="background-image:linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('hero.1.jpg')"></div>
+        <div class="slide" style="background-image:linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('hero1.jpg')">
+        </div>
+        <div class="slide" style="background-image:linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('hero2.jpg')">
+        </div>
+
+        <div class="hero-content">
+            <p class="hero-subtitle" id="heroSubtitle">GLOBAL ART FAIR</p>
+            <h1 class="hero-title" id="heroTitle">GALLERIA</h1>
+            <p class="hero-tagline" id="heroTagline">ADMIRING ARTS</p>
+            <p class="hero-desc" id="heroDesc">Where creativity meets canvas, and every stroke tells a story. Immerse
+                yourself
+                in a world of artistic expression that transcends boundaries and inspires the soul.</p>
+            <a href="#" class="hero-link" id="heroLink">View Collection <i class="fas fa-arrow-right ml-2"></i></a>
+        </div>
+
+        <div class="scroll-circle">
+            SCROLL<br><span>DOWN</span>
+        </div>
+
+        <div class="slide-indicators" id="slideIndicators">
+        </div>
+
+        <div class="slide-timer">
+            <div class="timer-bar" id="timerBar"></div>
+        </div>
+
+        <div class="hero-arrows">
+            <button id="prev"><i class="fas fa-chevron-left"></i></button>
+            <button id="next"><i class="fas fa-chevron-right"></i></button>
+        </div>
+
+    </section>
+
+    <!-- Categories Section -->
+    <section id="paintings" class="py-5">
+        <div class="container-fluid px-md-5">
+            <div class="section-header">
+                <h2>Browse by Category</h2>
+                <span>Find the perfect piece for your space</span>
+            </div>
+            <div class="row g-4">
+                <!-- Abstract -->
+                <div class="col-md-4 col-sm-6">
+                    <a href="#abstract-paintings">
+                        <div class="category-card">
+                            <img src="abstract1.jpg" alt="Abstract">
+                            <div class="category-overlay">
+                                <span class="category-name">Abstract</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <!-- Landscape -->
+                <div class="col-md-4 col-sm-6">
+                    <a href="#landscape-paintings">
+                        <div class="category-card">
+                            <img src="lands23.jpg" alt="Landscape">
+                            <div class="category-overlay">
+                                <span class="category-name">Landscape</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <!-- Flower -->
+                <div class="col-md-4 col-sm-6">
+                    <a href="#flower-paintings">
+                        <div class="category-card">
+                            <img src="abstract-colourful-acrylic-paint-painting-with-3d-texture-generative-ai-photo.jpg"
+                                alt="Flower">
+                            <div class="category-overlay">
+                                <span class="category-name">Flower</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <!-- Nature -->
+                <div class="col-md-4 col-sm-6">
+                    <a href="#nature-paintings">
+                        <div class="category-card">
+                            <img src="NurtureNature_Cropped.jpg" alt="Nature">
+                            <div class="category-overlay">
+                                <span class="category-name">Nature</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <!-- Figurative -->
+                <div class="col-md-4 col-sm-6">
+                    <a href="#horror-paintings">
+                        <div class="category-card">
+                            <img src="Hazel.jpg" alt="Figurative">
+                            <div class="category-overlay">
+                                <span class="category-name">Figurative</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                <!-- Religious -->
+                <div class="col-md-4 col-sm-6">
+                    <a href="#horror-paintings">
+                        <div class="category-card">
+                            <img src="Hazel.jpg" alt="Religious">
+                            <div class="category-overlay">
+                                <span class="category-name">Religious</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature Section -->
+    <section class="feature-section">
+        <div class="container-fluid px-0">
+            <div class="row g-0 align-items-center">
+                <div class="col-lg-7">
+                    <img src="https://images.unsplash.com/photo-1594122230689-45899d9e6f69?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80"
+                        alt="Artist Studio" class="feature-img">
+                </div>
+                <div class="col-lg-5">
+                    <div class="feature-content">
+                        <span class="feature-subtitle">In The Studio</span>
+                        <h3 class="feature-title">The Art of Living</h3>
+                        <p class="feature-text">We believe that art is not just decoration, but a way of living. Our
+                            featured artist
+                            this month explores the relationship between space, light, and emotion.</p>
+                        <a href="#" class="btn-link-style">Read the Interview</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Freedom of Art Section -->
+    <section class="freedom-section"
+        style="background-image: url('https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');">
+        <div class="freedom-content">
+            <h2 class="freedom-title">Art is Free</h2>
+            <p class="freedom-text">Art cannot be restricted by rules, limits, or boundaries. It is the purest form of
+                expression, capturing emotions that words cannot satisfy. Here, we celebrate the untamed spirit of
+                creativity.
+            </p>
+        </div>
+    </section>
+
+    <!-- Cards Section -->
+    <section class="art-section">
+        <div class="container">
+
+            <h2 class="cards-header">Our New Arts</h2>
+
+            <br><br>
+            <div class="art-grid">
+
+                <!-- CARD -->
+                <div class="art-card">
+                    <span class="badge">New</span>
+
+                    <div class="img-wrapper">
+                        <img class="img-main" src="art collection 1.jpg">
+                        <img class="img-hover" src="art collection 2.jpg">
+                    </div>
+
+                    <h3>Vibrant Artwork</h3>
+                    <p class="price">from $45.10</p>
+                </div>
+
+
+                <div class="art-card">
+                    <span class="badge">New</span>
+
+                    <div class="img-wrapper">
+                        <img class="img-main" src="art collection 3.jpg">
+                        <img class="img-hover" src="art collection 4.jpg">
+                    </div>
+
+                    <h3>Living Room Floral Painting</h3>
+                    <p class="price">from $42.10</p>
+                </div>
+
+
+                <div class="art-card">
+                    <span class="badge">New</span>
+
+                    <div class="img-wrapper">
+                        <img class="img-main" src="art collection 5.jpg">
+                        <img class="img-hover" src="art collection 6.jpg">
+                    </div>
+
+                    <h3>Cute Bunny Oil Painting</h3>
+                    <p class="price">from $35.45</p>
+                </div>
+
+
+                <div class="art-card">
+                    <span class="badge">New</span>
+
+                    <div class="img-wrapper">
+                        <img class="img-main" src="art collection 7.jpg">
+                        <img class="img-hover" src="art collection 8.jpg">
+                    </div>
+
+                    <h3>Coastal City Art</h3>
+                    <p class="price">from $50.30</p>
+                </div>
+
+
+                <div class="art-card">
+                    <span class="badge">New</span>
+
+                    <div class="img-wrapper">
+                        <img class="img-main" src="art collection 9.jpg">
+                        <img class="img-hover" src="art collection 10.jpg">
+                    </div>
+
+                    <h3>3D Multicolor Painting</h3>
+                    <p class="price">from $25.20</p>
+                </div>
+
+
+                <div class="art-card">
+                    <span class="badge">New</span>
+
+                    <div class="img-wrapper">
+                        <img class="img-main" src="art collection 11.jpg">
+                        <img class="img-hover" src="art collection 12.jpg">
+                    </div>
+
+                    <h3>Modern Water Color Art</h3>
+                    <p class="price">from $40.20</p>
+                </div>
+
+
+                <div class="art-card">
+                    <span class="badge">New</span>
+
+                    <div class="img-wrapper">
+                        <img class="img-main" src="art collection 13.jpg">
+                        <img class="img-hover" src="art collection 14.jpg">
+                    </div>
+
+                    <h3>Wild Flower Art</h3>
+                    <p class="price">from $30.40</p>
+                </div>
+
+
+                <div class="art-card">
+                    <span class="badge">New</span>
+
+                    <div class="img-wrapper">
+                        <img class="img-main" src="art collection 15.jpg">
+                        <img class="img-hover" src="art collection 16.jpg">
+                    </div>
+
+                    <h3>Cute Birds Art Work</h3>
+                    <p class="price">from $39.80</p>
+                </div>
+
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Gallery -->
+    <section class="interactive-gallery">
+
+        <div class="gallery-header">
+            <h2>FUTURE FEST 2026</h2>
+        </div>
+
+        <div class="gallery-container">
+            <!-- Main Image Area (70%) -->
+            <div class="main-image-container">
+                <div class="main-image-wrapper">
+                    <!-- Main Images (will be switched on hover) -->
+                    <div class="main-image active" id="main1"
+                        style="background-image: url('https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?ixlib=rb-4.0.3&auto=format&fit=crop&w=2071&q=80');">
+                    </div>
+                    <div class="main-image" id="main2" style="background-image: url('abstract1.jpg');"></div>
+                    <div class="main-image" id="main3" style="background-image: url('bhag.jpg');"></div>
+                    <div class="main-image" id="main4"
+                        style="background-image: url('https://images.unsplash.com/photo-1561489396-888724a1543d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80');">
+                    </div>
+
+                    <!-- Image Info Overlay -->
+                    <div class="image-info">
+                        <h3 id="currentTitle">SOLO EXHIBITION</h3>
+                        <p id="currentDescription">Experience groundbreaking contemporary art in this exclusive
+                            exhibition featuring
+                            masterpieces from visionary artists worldwide.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thumbnails Column (30%) -->
+            <div class="thumbnails-column">
+                <!-- Thumbnail 1 -->
+                <div class="thumbnail-item active" data-main="main1" data-title="SOLO EXHIBITION"
+                    data-description="Experience groundbreaking contemporary art in this exclusive exhibition featuring masterpieces from visionary artists worldwide.">
+                    <div class="thumbnail-image"
+                        style="background-image: url('https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
+                    </div>
+                    <div class="thumbnail-overlay"></div>
+                    <div class="thumbnail-label">SOLO EXHIBITION</div>
+                </div>
+
+                <!-- Thumbnail 2 -->
+                <div class="thumbnail-item" data-main="main2" data-title="SEMINAR EVENTS"
+                    data-description="Join industry leaders and artists for insightful discussions on contemporary art trends, techniques, and creative business practices.">
+                    <div class="thumbnail-image" style="background-image: url('abstract1.jpg');"></div>
+                    <div class="thumbnail-overlay"></div>
+                    <div class="thumbnail-label">SEMINAR EVENTS</div>
+                </div>
+
+                <!-- Thumbnail 3 -->
+                <div class="thumbnail-item" data-main="main3" data-title="ABSTRACTS GALLERY"
+                    data-description="Immerse yourself in the world of abstract expressionism with bold, innovative works that challenge traditional perspectives.">
+                    <div class="thumbnail-image" style="background-image: url('bhag.jpg');"></div>
+                    <div class="thumbnail-overlay"></div>
+                    <div class="thumbnail-label">ABSTRACTS GALLERY</div>
+                </div>
+
+                <!-- Thumbnail 4 -->
+                <div class="thumbnail-item" data-main="main4" data-title="ART WEEK"
+                    data-description="A week-long celebration of creativity featuring virtual exhibitions, live demonstrations, and global networking opportunities.">
+                    <div class="thumbnail-image"
+                        style="background-image: url('https://images.unsplash.com/photo-1561489396-888724a1543d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
+                    </div>
+                    <div class="thumbnail-overlay"></div>
+                    <div class="thumbnail-label">ART WEEK</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Touch Instructions -->
+        <div class="touch-instruction">
+            <i class="fas fa-hand-point-up"></i> Tap on images to switch the main view
+        </div>
+
+    </section>
+
+    <!-- Century Section -->
+    <section class="century-section">
+        <div class="bg-overlay" id="mainBg"></div>
+
+        <ul class="century-list">
+            <li class="century-item active" data-bg="17th Century.PNG">
+                #17th Century
+            </li>
+            <li class="century-item" data-bg="18th Century.jpg">
+                #18th Century
+            </li>
+            <li class="century-item" data-bg="19th Century.jpg">
+                #19th Century
+            </li>
+            <li class="century-item" data-bg="20th Century.jpg">
+                #20th Century
+            </li>
+        </ul>
+    </section>
+
+    <!-- ================= TESTIMONIAL SECTION - PERFECTLY FIXED ================= -->
+    <section class="testimonial-section">
+        <div class="main-wrapper">
+            <div class="slider-track" id="track">
+
+                <div class="slide-item">
+                    <div class="row w-100 gx-5 align-items-center">
+                        <div class="col-lg-5 art-column">
+                            <div class="art-frame">
+                                <span class="sale-badge">Sale</span>
+                                <img src="testimonial 1.jpg" class="art-image">
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-title">King And Queen Art Work</h3>
+                                <div class="price"><s>$84.60</s> <span class="current">$84.55</span></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-7 content-column">
+                            <div>
+                                <h2 class="section-title">What They Say About Us</h2>
+                                <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                                        class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                                </div>
+                                <p class="description">Strength and balance create a stable and well-designed structure,
+                                    where growth
+                                    develops through harmony, discipline, and thoughtful refinement. With time and
+                                    experience, wisdom and
+                                    resilience emerge, adding lasting value and clarity. This balance ensures stability,
+                                    purpose, and a
+                                    refined presence.</p>
+                            </div>
+                            <div class="profile-wrapper">
+                                <img src="feedback1.jpg" class="profile-img">
+                                <div class="profile-info">
+                                    <h4>Rahel Viktoria</h4><span>CEO</span>
+                                </div>
+                                <div class="nav-buttons">
+                                    <button class="nav-btn prev-btn"><i class="fas fa-arrow-left"></i></button>
+                                    <button class="nav-btn next-btn"><i class="fas fa-arrow-right"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slide-item">
+                    <div class="row w-100 gx-5 align-items-center">
+                        <div class="col-lg-5 art-column">
+                            <div class="art-frame">
+                                <img src="testimonial 2.jpg" class="art-image">
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-title">A Masterpiece of Nature</h3>
+                                <div class="price"><span class="current">$120.00</span></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-7 content-column">
+                            <div>
+                                <h2 class="section-title">What They Say About Us</h2>
+                                <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                                        class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                                </div>
+                                <p class="description">A well-balanced life grows through patience, care, and steady
+                                    effort, building
+                                    strength from within. Challenges and experiences shape character, fostering wisdom,
+                                    resilience, and
+                                    emotional stability. Through harmony and thoughtful structure, one attains clarity,
+                                    purpose, and
+                                    lasting value.</p>
+                            </div>
+                            <div class="profile-wrapper">
+                                <img src="feedback2.jpg" class="profile-img">
+                                <div class="profile-info">
+                                    <h4>James Carter</h4><span>Curator</span>
+                                </div>
+                                <div class="nav-buttons">
+                                    <button class="nav-btn prev-btn"><i class="fas fa-arrow-left"></i></button>
+                                    <button class="nav-btn next-btn"><i class="fas fa-arrow-right"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slide-item">
+                    <div class="row w-100 gx-5 align-items-center">
+                        <div class="col-lg-5 art-column">
+                            <div class="art-frame">
+                                <span class="sale-badge" style="background:red; color:white;">Hot</span>
+                                <img src="testimonial 3.jpg" class="art-image">
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-title">Golden Horizon</h3>
+                                <div class="price"><span class="current">$250.00</span></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-7 content-column">
+                            <div>
+                                <h2 class="section-title">What They Say About Us</h2>
+                                <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                                        class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                                </div>
+                                <p class="description">Even at times, the body benefits from proper care and balance.
+                                    Life requires
+                                    steady growth, as challenges shape strength, health, and character. Through
+                                    consistent effort and
+                                    mindful practices, one achieves stability, resilience, and overall well-being.</p>
+                            </div>
+                            <div class="profile-wrapper">
+                                <img src="feedback3.jpg" class="profile-img">
+                                <div class="profile-info">
+                                    <h4>Sarah Jenkins</h4><span>Art Director</span>
+                                </div>
+                                <div class="nav-buttons">
+                                    <button class="nav-btn prev-btn"><i class="fas fa-arrow-left"></i></button>
+                                    <button class="nav-btn next-btn"><i class="fas fa-arrow-right"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slide-item">
+                    <div class="row w-100 gx-5 align-items-center">
+                        <div class="col-lg-5 art-column">
+                            <div class="art-frame">
+                                <img src="testimonial 4.jpg" class="art-image">
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-title">Man With A Dog Portrait</h3>
+                                <div class="price"><span class="current">$99.00</span></div>
+                            </div>
+                        </div>
+                        <div class="col-lg-7 content-column">
+                            <div>
+                                <h2 class="section-title">What They Say About Us</h2>
+                                <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i
+                                        class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                                </div>
+                                <p class="description">The body thrives through strong foundations and balanced care.
+                                    Consistent effort
+                                    and healthy habits build strength, resilience, and stability. With mindful practice
+                                    and steady growth,
+                                    one achieves clarity, purpose, and overall well-being.</p>
+                            </div>
+                            <div class="profile-wrapper">
+                                <img src="feedback4.jpg" class="profile-img">
+                                <div class="profile-info">
+                                    <h4>Emily Chen</h4><span>Collector</span>
+                                </div>
+                                <div class="nav-buttons">
+                                    <button class="nav-btn prev-btn"><i class="fas fa-arrow-left"></i></button>
+                                    <button class="nav-btn next-btn"><i class="fas fa-arrow-right"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Blog Section -->
+    <div class="Blog-container">
+        <div class="blog-header">
+            <h2>Painting & Art Blog</h2>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-4 col-md-6">
+                <div class="blog-card">
+                    <div class="image-container">
+                        <img src="Blog-01.jpg" alt="Art 1" class="blog-image">
+                    </div>
+                    <span class="date">5, April 2024</span>
+                    <h3 class="post-title">Brush Mastery Unleashed: Insights From The Artist View</h3>
+                    <p class="post-excerpt">The lake is suspended at the gates of the interval of the position. To be at
+                        the level
+                        of the integer of the world is to be successful. The pure life is accumulated in the island.</p>
+                    <a href="#" class="btn-read-more">Read More</a>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="blog-card">
+                    <div class="image-container">
+                        <img src="Blog-02.jpg" alt="Art 2" class="blog-image">
+                    </div>
+                    <span class="date">5, April 2024</span>
+                    <h3 class="post-title">Oil And Canvas Painting: Where Imagination Meets Reality</h3>
+                    <p class="post-excerpt">The pain itself is love, and the connection is established. The bow is at
+                        the doorstep
+                        of the diverse. No gateway to the pillow nor the praise of the suspended intermission</p>
+                    <a href="#" class="btn-read-more">Read More</a>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="blog-card">
+                    <div class="image-container">
+                        <img src="Blog-03.jpg" alt="Art 3" class="blog-image">
+                    </div>
+                    <span class="date">5, April 2024</span>
+                    <h3 class="post-title">Art Gallery & Museum: Colors, Stories, And Inspiration</h3>
+                    <p class="post-excerpt">The volcano is not a portal for any player. For some, the flavor of the land
+                        is a
+                        course in this house on the street where it is said. Freedom just for the praise.</p>
+                    <a href="#" class="btn-read-more">Read More</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+
+
+    <!-- Bootstrap js -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // script.js - FIXED VERSION WITH PROPER NAVBAR SCROLL HANDLING
+
+        // Hero Slider JS (unchanged)
+        const slides = document.querySelectorAll('.hero .slide');
+        const subtitle = document.getElementById('heroSubtitle');
+        const title = document.getElementById('heroTitle');
+        const tagline = document.getElementById('heroTagline');
+        const desc = document.getElementById('heroDesc');
+        const link = document.getElementById('heroLink');
+        const timerBar = document.getElementById('timerBar');
+        const slideIndicators = document.getElementById('slideIndicators');
+
+        // Text content for each slide
+        const texts = [
+            {
+                subtitle: "GLOBAL ART FAIR",
+                title: "GALLERIA",
+                tagline: "ADMIRING ARTS",
+                desc: "Where creativity meets canvas, and every stroke tells a story. Immerse yourself in a world of artistic expression that transcends boundaries and inspires the soul.",
+                linkText: "View Collection"
+            },
+            {
+                subtitle: "PREMIUM COLLECTION",
+                title: "MASTERPIECES",
+                tagline: "TIMELESS BEAUTY",
+                desc: "Experience the elegance of classical art reimagined for the modern connoisseur. Each piece tells a story of artistic excellence and cultural heritage.",
+                linkText: "Explore Gallery"
+            },
+            {
+                subtitle: "CONTEMPORARY ART",
+                title: "MODERN VISION",
+                tagline: "CREATIVE EXPRESSION",
+                desc: "Discover groundbreaking works from visionary artists pushing the boundaries of creativity. A celebration of innovation in the art world.",
+                linkText: "View Exhibition"
+            }
+        ];
+
+
+        let index = 0;
+        let intervalTime = 30000; // 30 seconds
+        let autoSlideInterval;
+        let timerInterval;
+
+        // Create slide indicators
+        slides.forEach((_, i) => {
+            const indicator = document.createElement('div');
+            indicator.className = `slide-indicator ${i === 0 ? 'active' : ''}`;
+            indicator.addEventListener('click', () => {
+                changeSlide(i);
+                resetAutoSlide();
+            });
+            slideIndicators.appendChild(indicator);
+        });
+
+        const indicators = document.querySelectorAll('.slide-indicator');
+
+        // Function to change slides
+        function changeSlide(i) {
+            // Update index
+            index = i;
+
+            // Update slide visibility
+            slides.forEach(s => s.classList.remove('active'));
+            slides[index].classList.add('active');
+
+            // Update indicators
+            indicators.forEach((ind, idx) => {
+                ind.classList.toggle('active', idx === index);
+            });
+
+            // Reset timer
+            resetTimer();
+
+            // Animate text change with GSAP
+            gsap.to([subtitle, title, tagline, desc, link], {
+                opacity: 0,
+                y: 20,
+                duration: 0.7,
+                onComplete: () => {
+                    // Update text content
+                    subtitle.innerText = texts[index].subtitle;
+                    title.innerText = texts[index].title;
+                    tagline.innerText = texts[index].tagline;
+                    desc.innerText = texts[index].desc;
+                    link.innerHTML = `${texts[index].linkText} <i class="fas fa-arrow-right ml-2"></i>`;
+
+                    // Animate text back in
+                    gsap.fromTo([subtitle, title, tagline, desc, link],
+                        { opacity: 0, y: -20 },
+                        { opacity: 1, y: 0, duration: 1.2, stagger: 0.15, ease: "power3.out" }
+                    );
+                }
+            });
+        }
+
+        // Timer functions
+        function startTimer() {
+            timerBar.style.transition = `width ${intervalTime / 1000}s linear`;
+            timerBar.classList.add('active');
+            setTimeout(() => {
+                timerBar.classList.remove('active');
+            }, 50); // Small delay to trigger transition
+        }
+
+        function resetTimer() {
+            timerBar.classList.remove('active');
+            setTimeout(() => {
+                timerBar.style.width = '0%';
+                startTimer();
+            }, 10);
+        }
+
+        // Next slide function
+        function nextSlide() {
+            let newIndex = (index + 1) % slides.length;
+            changeSlide(newIndex);
+        }
+
+        // Previous slide function
+        function prevSlide() {
+            let newIndex = (index - 1 + slides.length) % slides.length;
+            changeSlide(newIndex);
+        }
+
+        // Event listeners for arrow buttons
+        document.getElementById('next').addEventListener('click', () => {
+            nextSlide();
+            resetAutoSlide();
+        });
+
+        document.getElementById('prev').addEventListener('click', () => {
+            prevSlide();
+            resetAutoSlide();
+        });
+
+        // Auto slide function
+        function startAutoSlide() {
+            autoSlideInterval = setInterval(nextSlide, intervalTime);
+        }
+
+        // Reset auto slide timer
+        function resetAutoSlide() {
+            clearInterval(autoSlideInterval);
+            startAutoSlide();
+        }
+
+        // Initialize
+        changeSlide(0);
+        startAutoSlide();
+
+        // Scroll circle functionality
+        const scrollCircle = document.querySelector('.scroll-circle');
+        scrollCircle.addEventListener('click', () => {
+            window.scrollTo({
+                top: window.innerHeight,
+                behavior: 'smooth'
+            });
+        });
+
+        // ================= FIXED NAVBAR SCROLL EFFECT =================
+        // FIXED: Properly targeting the navbar and handling scroll
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('mainNavbar');
+            const spacer = document.querySelector('.navbar-spacer');
+
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+
+            // Debug: Log scroll position (remove in production)
+            // console.log('Scroll Y:', window.scrollY);
+        });
+
+        // Add active class to nav links on click
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function () {
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Add hover effect to cart icon
+        const cartIcon = document.querySelector('.fa-shopping-bag').parentElement;
+        cartIcon.addEventListener('mouseenter', () => {
+            gsap.to(cartIcon, { scale: 1.1, duration: 0.3 });
+        });
+
+        cartIcon.addEventListener('mouseleave', () => {
+            gsap.to(cartIcon, { scale: 1, duration: 0.3 });
+        });
+
+        // Interactive Gallery Functionality
+        document.addEventListener('DOMContentLoaded', function () {
+            // Elements
+            const mainImages = document.querySelectorAll('.main-image');
+            const thumbnailItems = document.querySelectorAll('.thumbnail-item');
+            const currentTitle = document.getElementById('currentTitle');
+            const currentDescription = document.getElementById('currentDescription');
+
+            // Initialize first image as active
+            let activeMainImage = 'main1';
+            let activeThumbnail = document.querySelector('.thumbnail-item[data-main="main1"]');
+
+            // Function to switch main image
+            function switchMainImage(targetImageId, title, description) {
+                // Remove active class from all main images
+                mainImages.forEach(img => {
+                    img.classList.remove('active');
+                });
+
+                // Remove active class from all thumbnails
+                thumbnailItems.forEach(thumb => {
+                    thumb.classList.remove('active');
+                });
+
+                // Add active class to target main image
+                const targetImage = document.getElementById(targetImageId);
+                if (targetImage) {
+                    // Add slight delay for smooth transition
+                    setTimeout(() => {
+                        targetImage.classList.add('active');
+                    }, 50);
+                }
+
+                // Update info overlay
+                currentTitle.textContent = title;
+                currentDescription.textContent = description;
+
+                // Update active image reference
+                activeMainImage = targetImageId;
+
+                // Find and activate corresponding thumbnail
+                const targetThumbnail = document.querySelector(`.thumbnail-item[data-main="${targetImageId}"]`);
+                if (targetThumbnail) {
+                    targetThumbnail.classList.add('active');
+                    activeThumbnail = targetThumbnail;
+                }
+            }
+
+            // Add hover event listeners to thumbnails
+            thumbnailItems.forEach(thumb => {
+                // Mouse hover for desktop
+                thumb.addEventListener('mouseenter', function () {
+                    const mainImageId = this.getAttribute('data-main');
+                    const title = this.getAttribute('data-title');
+                    const description = this.getAttribute('data-description');
+
+                    switchMainImage(mainImageId, title, description);
+                });
+
+                // Click/tap for mobile
+                thumb.addEventListener('click', function () {
+                    const mainImageId = this.getAttribute('data-main');
+                    const title = this.getAttribute('data-title');
+                    const description = this.getAttribute('data-description');
+
+                    switchMainImage(mainImageId, title, description);
+                });
+            });
+
+            // Add keyboard navigation
+            document.addEventListener('keydown', function (event) {
+                const currentIndex = Array.from(thumbnailItems).indexOf(activeThumbnail);
+
+                switch (event.key) {
+                    case 'ArrowUp':
+                        event.preventDefault();
+                        const prevIndex = currentIndex > 0 ? currentIndex - 1 : thumbnailItems.length - 1;
+                        const prevThumb = thumbnailItems[prevIndex];
+                        prevThumb.click();
+                        break;
+
+                    case 'ArrowDown':
+                        event.preventDefault();
+                        const nextIndex = currentIndex < thumbnailItems.length - 1 ? currentIndex + 1 : 0;
+                        const nextThumb = thumbnailItems[nextIndex];
+                        nextThumb.click();
+                        break;
+
+                    case '1':
+                        event.preventDefault();
+                        const thumb1 = document.querySelector('.thumbnail-item[data-main="main1"]');
+                        if (thumb1) thumb1.click();
+                        break;
+
+                    case '2':
+                        event.preventDefault();
+                        const thumb2 = document.querySelector('.thumbnail-item[data-main="main2"]');
+                        if (thumb2) thumb2.click();
+                        break;
+
+                    case '3':
+                        event.preventDefault();
+                        const thumb3 = document.querySelector('.thumbnail-item[data-main="main3"]');
+                        if (thumb3) thumb3.click();
+                        break;
+
+                    case '4':
+                        event.preventDefault();
+                        const thumb4 = document.querySelector('.thumbnail-item[data-main="main4"]');
+                        if (thumb4) thumb4.click();
+                        break;
+                }
+            });
+
+            // Preload images for smooth transitions
+            function preloadImages() {
+                const imageUrls = [
+                    'https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?ixlib=rb-4.0.3&auto=format&fit=crop&w=2071&q=80',
+                    'https://images.unsplash.com/photo-1540575467063-178a50c2df87?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
+                    'https://images.unsplash.com/photo-1561489396-888724a1543d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80'
+                ];
+
+                imageUrls.forEach(url => {
+                    const img = new Image();
+                    img.src = url;
+                });
+            }
+
+            preloadImages();
+        });
+
+
+        // Testimonial Slider - Auto Slide Functionality
+        document.addEventListener('DOMContentLoaded', () => {
+            const track = document.getElementById('track');
+            const slides = document.querySelectorAll('.slide-item');
+            const nextBtns = document.querySelectorAll('.next-btn');
+            const prevBtns = document.querySelectorAll('.prev-btn');
+
+            // Clone first & last
+            const firstClone = slides[0].cloneNode(true);
+            const lastClone = slides[slides.length - 1].cloneNode(true);
+
+            track.appendChild(firstClone);
+            track.insertBefore(lastClone, slides[0]);
+
+            let counter = 1;
+            const size = 100;
+            let isAnimating = false;
+
+            const allSlides = document.querySelectorAll('.slide-item');
+            const total = allSlides.length;
+
+            track.style.transform = `translateX(-${size * counter}%)`;
+
+            const move = () => {
+                isAnimating = true;
+                track.style.transition = "transform 0.6s ease";
+                track.style.transform = `translateX(-${size * counter}%)`;
+            };
+
+            nextBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (isAnimating || counter >= total - 1) return;
+                    counter++;
+                    move();
+                });
+            });
+
+            prevBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (isAnimating || counter <= 0) return;
+                    counter--;
+                    move();
+                });
+            });
+
+            track.addEventListener('transitionend', (e) => {
+                if (e.propertyName !== 'transform') return;
+
+                track.style.transition = 'none';
+
+                if (counter === total - 1) {
+                    counter = 1;
+                    track.style.transform = `translateX(-${size * counter}%)`;
+                }
+
+                if (counter === 0) {
+                    counter = total - 2;
+                    track.style.transform = `translateX(-${size * counter}%)`;
+                }
+
+                // small delay ensures browser registers the reset
+                requestAnimationFrame(() => {
+                    isAnimating = false;
+                });
+            });
+        });
+
+
+        // Century Section
+        const items = document.querySelectorAll('.century-item');
+        const bgOverlay = document.getElementById('mainBg');
+
+        items.forEach(item => {
+            item.addEventListener('mouseenter', function () {
+                const newImg = this.getAttribute('data-bg');
+
+                // Change background
+                bgOverlay.style.backgroundImage = `url('${newImg}')`;
+
+                // Update active text color
+                items.forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Blog Section - Hover Effect
+        // Script to ensure all cards have the same title height dynamically if text varies
+        window.addEventListener('load', () => {
+            const titles = document.querySelectorAll('.post-title');
+            let maxHeight = 0;
+            titles.forEach(t => {
+                if (t.offsetHeight > maxHeight) maxHeight = t.offsetHeight;
+            });
+            titles.forEach(t => t.style.height = maxHeight + 'px');
+        });
+
+        // Footer Section
+    </script>
+
+</body>
+
+</html>
